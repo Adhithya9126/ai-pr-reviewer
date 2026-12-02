@@ -1,0 +1,35 @@
+name: Automated PR Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Reviewer Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Analyze PR Diff & Post Review Comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python cli.py \
+            --github-repo "${{ github.repository }}" \
+            --pr-number "${{ github.event.pull_request.number }}" \
+            --post-comment \
+            --fail-on-high

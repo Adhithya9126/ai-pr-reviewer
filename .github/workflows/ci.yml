@@ -1,0 +1,30 @@
+name: CI & Review Quality Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test-benchmark-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Pytest Suite
+        run: pytest -v
+
+      - name: Run Precision / False-Positive Benchmark Gate
+        run: python eval/run_benchmark.py --min-precision 0.90 --min-recall 0.90 --max-fpr 0.10
+
+      - name: Build Docker Image
+        run: docker build -t ai-pr-reviewer:ci .
