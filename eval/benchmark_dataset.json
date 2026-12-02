@@ -1,0 +1,173 @@
+[
+  {
+    "id": "PR-01-sql-injection-fstring",
+    "description": "Adds user lookup endpoint using f-string SQL interpolation",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/users.py",
+        "rule_id": "SEC002"
+      }
+    ],
+    "diff": "diff --git a/app/users.py b/app/users.py\n--- a/app/users.py\n+++ b/app/users.py\n@@ -1,3 +1,6 @@\n def get_user(cursor, username: str):\n-    return None\n+    query = cursor.execute(f\"SELECT id, email FROM users WHERE username = '{username}'\")\n+    return query.fetchone()"
+  },
+  {
+    "id": "PR-02-hardcoded-api-key",
+    "description": "Commits live Stripe/OpenAI-style API key into payment config",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/payments.py",
+        "rule_id": "SEC001"
+      }
+    ],
+    "diff": "diff --git a/app/payments.py b/app/payments.py\n--- /dev/null\n+++ b/app/payments.py\n@@ -0,0 +1,4 @@\n+def build_headers():\n+    api_key = \"sk-live9834129834abcdef99\"\n+    return {\"Authorization\": f\"Bearer {api_key}\"}"
+  },
+  {
+    "id": "PR-03-mutable-default-arg",
+    "description": "Uses mutable list literal as default argument in cache helper",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/cache.py",
+        "rule_id": "BUG001"
+      }
+    ],
+    "diff": "diff --git a/app/cache.py b/app/cache.py\n--- /dev/null\n+++ b/app/cache.py\n@@ -0,0 +1,4 @@\n+def append_event(event: str, buffer: list = []):\n+    buffer.append(event)\n+    return buffer"
+  },
+  {
+    "id": "PR-04-bare-except",
+    "description": "Adds bare except clause around integer parsing",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/parser.py",
+        "rule_id": "BUG002"
+      }
+    ],
+    "diff": "diff --git a/app/parser.py b/app/parser.py\n--- /dev/null\n+++ b/app/parser.py\n@@ -0,0 +1,6 @@\n+def parse_port(raw: str) -> int:\n+    try:\n+        return int(raw)\n+    except:\n+        return 8080"
+  },
+  {
+    "id": "PR-05-subprocess-shell-true",
+    "description": "Invokes subprocess.run with shell=True on user filename",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/exporter.py",
+        "rule_id": "SEC003"
+      }
+    ],
+    "diff": "diff --git a/app/exporter.py b/app/exporter.py\n--- /dev/null\n+++ b/app/exporter.py\n@@ -0,0 +1,4 @@\n+import subprocess\n+def compress_file(filename: str):\n+    return subprocess.run(f\"gzip {filename}\", shell=True, check=True)"
+  },
+  {
+    "id": "PR-06-unsafe-yaml-load",
+    "description": "Loads untrusted config using yaml.load without SafeLoader",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/loader.py",
+        "rule_id": "SEC004"
+      }
+    ],
+    "diff": "diff --git a/app/loader.py b/app/loader.py\n--- /dev/null\n+++ b/app/loader.py\n@@ -0,0 +1,4 @@\n+import yaml\n+def parse_config(raw_yaml: str):\n+    return yaml.load(raw_yaml)"
+  },
+  {
+    "id": "PR-07-unclosed-file-handle",
+    "description": "Opens file without a context manager",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/reports.py",
+        "rule_id": "PERF001"
+      }
+    ],
+    "diff": "diff --git a/app/reports.py b/app/reports.py\n--- /dev/null\n+++ b/app/reports.py\n@@ -0,0 +1,4 @@\n+def read_report(path: str) -> str:\n+    handle = open(path, \"r\", encoding=\"utf-8\")\n+    return handle.read()"
+  },
+  {
+    "id": "PR-08-swallowed-exception",
+    "description": "Silently ignores RuntimeError with pass",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/notifier.py",
+        "rule_id": "BUG003"
+      }
+    ],
+    "diff": "diff --git a/app/notifier.py b/app/notifier.py\n--- /dev/null\n+++ b/app/notifier.py\n@@ -0,0 +1,6 @@\n+def send_ping(client):\n+    try:\n+        client.ping()\n+    except RuntimeError:\n+        pass"
+  },
+  {
+    "id": "PR-09-singleton-equality",
+    "description": "Compares variable to None using ==",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/validator.py",
+        "rule_id": "BUG004"
+      }
+    ],
+    "diff": "diff --git a/app/validator.py b/app/validator.py\n--- /dev/null\n+++ b/app/validator.py\n@@ -0,0 +1,5 @@\n+def is_missing(token):\n+    if token == None:\n+        return True\n+    return False"
+  },
+  {
+    "id": "PR-10-eval-dynamic-code",
+    "description": "Evaluates user math formula via eval()",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/calc.py",
+        "rule_id": "SEC003"
+      }
+    ],
+    "diff": "diff --git a/app/calc.py b/app/calc.py\n--- /dev/null\n+++ b/app/calc.py\n@@ -0,0 +1,3 @@\n+def compute_expression(expr: str):\n+    return eval(expr)"
+  },
+  {
+    "id": "PR-11-multi-defect-service",
+    "description": "PR introducing both hardcoded DB password and SQL injection",
+    "is_clean": false,
+    "expected_findings": [
+      {
+        "file": "app/billing.py",
+        "rule_id": "SEC001"
+      },
+      {
+        "file": "app/billing.py",
+        "rule_id": "SEC002"
+      }
+    ],
+    "diff": "diff --git a/app/billing.py b/app/billing.py\n--- /dev/null\n+++ b/app/billing.py\n@@ -0,0 +1,6 @@\n+DB_PASSWORD = \"SuperSecretProdPass99!\"\n+\n+def fetch_invoice(cursor, invoice_id: str):\n+    return cursor.execute(\"SELECT * FROM invoices WHERE id = \" + invoice_id)"
+  },
+  {
+    "id": "PR-12-clean-parameterized-sql",
+    "description": "Benign near-miss: safe parameterized SQL query",
+    "is_clean": true,
+    "expected_findings": [],
+    "diff": "diff --git a/app/users.py b/app/users.py\n--- /dev/null\n+++ b/app/users.py\n@@ -0,0 +1,4 @@\n+def get_user_safe(cursor, username: str):\n+    cursor.execute(\"SELECT id, email FROM users WHERE username = %s\", (username,))\n+    return cursor.fetchone()"
+  },
+  {
+    "id": "PR-13-clean-safe-yaml-and-with-open",
+    "description": "Benign near-miss: uses with open() and yaml.safe_load()",
+    "is_clean": true,
+    "expected_findings": [],
+    "diff": "diff --git a/app/config_loader.py b/app/config_loader.py\n--- /dev/null\n+++ b/app/config_loader.py\n@@ -0,0 +1,6 @@\n+import yaml\n+\n+def load_settings(path: str) -> dict:\n+    with open(path, \"r\", encoding=\"utf-8\") as handle:\n+        return yaml.safe_load(handle)"
+  },
+  {
+    "id": "PR-14-clean-env-secret-and-placeholder",
+    "description": "Benign near-miss: reads API key from os.getenv with placeholder default",
+    "is_clean": true,
+    "expected_findings": [],
+    "diff": "diff --git a/app/settings.py b/app/settings.py\n--- /dev/null\n+++ b/app/settings.py\n@@ -0,0 +1,5 @@\n+import os\n+\n+API_KEY = os.getenv(\"SERVICE_API_KEY\", \"\")\n+DUMMY_PASSWORD = \"changeme\""
+  },
+  {
+    "id": "PR-15-clean-subprocess-list-and-none-check",
+    "description": "Benign near-miss: subprocess list without shell=True and proper is None check",
+    "is_clean": true,
+    "expected_findings": [],
+    "diff": "diff --git a/app/runner.py b/app/runner.py\n--- /dev/null\n+++ b/app/runner.py\n@@ -0,0 +1,8 @@\n+import subprocess\n+\n+def check_version(binary: str | None):\n+    if binary is None:\n+        raise ValueError(\"binary required\")\n+    return subprocess.run([binary, \"--version\"], shell=False, check=True)"
+  },
+  {
+    "id": "PR-16-clean-unchanged-legacy-bug-ignored",
+    "description": "Benign near-miss: unchanged context line has bare except, only clean line added",
+    "is_clean": true,
+    "expected_findings": [],
+    "diff": "diff --git a/app/legacy.py b/app/legacy.py\n--- a/app/legacy.py\n+++ b/app/legacy.py\n@@ -1,6 +1,7 @@\n def legacy_fn(x: int) -> int:\n+    result = x + 1\n     try:\n         return 10 // x\n     except:\n         return 0"
+  }
+]
